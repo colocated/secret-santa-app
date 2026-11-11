@@ -134,9 +134,23 @@ Optional:
 - **System Health Dashboard**: Test messaging and view audit logs
 - **Event Management**: Create, edit, and close events with custom rules
 
+## Dependencies & Supply-Chain Policy
+
+This project uses pnpm 12 (pinned via `packageManager`; run `corepack enable` once) and Node.js 22+.
+`pnpm-workspace.yaml` enforces:
+
+- **`minimumReleaseAge: 4320`** – only versions published at least 3 days ago can be installed.
+  `pnpm up --latest` automatically picks the newest version that is old enough; asking for a
+  newer one explicitly fails with `ERR_PNPM_NO_MATURE_MATCHING_VERSION`. For an urgent security
+  fix, add the exact version to `minimumReleaseAgeExclude` and remove it once it is 3 days old.
+- **`trustPolicy: no-downgrade`** – rejects versions whose publish provenance is weaker than
+  earlier releases (a common sign of a hijacked maintainer account).
+- **`blockExoticSubdeps`** – transitive dependencies may only come from the npm registry.
+- **`allowBuilds`** – no dependency install scripts run; new ones fail the install until reviewed.
+
 ## Testing
 
-1. Start the development server: `npm run dev`
+1. Start the development server: `pnpm dev`
 2. Visit `http://localhost:3000/admin/login`
 3. Sign in with Discord or Google
 4. If you're the first admin, claim system ownership

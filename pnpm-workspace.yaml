@@ -1,3 +1,34 @@
-onlyBuiltDependencies:
-  - '@swc/core'
-  - sharp
+# Supply-chain policy
+# -------------------
+# Only install package versions that have been public on the registry for at
+# least 3 days (value is in minutes: 3 * 24 * 60 = 4320). Most malicious npm
+# releases are detected and unpublished well inside that window.
+# Because this is set explicitly, minimumReleaseAgeStrict defaults to true:
+# installs fail rather than silently fall back to a too-new version.
+minimumReleaseAge: 4320
+
+# If an urgent security fix needs to bypass the delay, add the exact version
+# here (e.g. `- next@16.2.3`) and remove it again once it is 3 days old.
+# minimumReleaseAgeExclude: []
+
+# Transitive dependencies may only come from the registry (no git/tarball URLs).
+blockExoticSubdeps: true
+
+# Fail installs if a package's publish provenance gets weaker than in earlier
+# releases (e.g. trusted publishing -> plain token), a common sign of a
+# hijacked maintainer account.
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Required by @types/node@22. Published Nov 2024 by the same maintainer as
+  # every earlier 6.x release; it is only "downgraded" relative to later 7.x
+  # releases that adopted GitHub trusted publishing. Pin exact versions only.
+  - 'undici-types@6.21.0'
+
+# Install scripts are the main way a compromised package runs code on your
+# machine. pnpm fails the install when a new package wants to run one, until
+# it is reviewed and listed here. None are needed today: each of these ships
+# prebuilt binaries via optional dependencies, so its script is only a fallback.
+allowBuilds:
+  sharp: false            # via next (image optimisation is disabled anyway)
+  '@swc/core': false      # via next-intl
+  '@parcel/watcher': false # via next-intl
